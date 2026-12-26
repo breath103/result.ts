@@ -15,6 +15,25 @@ test("failure holds the failure and no success", () => {
   assert.equal(result.success, undefined);
 });
 
+test("README: parsePort", () => {
+  function parsePort(text: string) {
+    const port = Number(text);
+    if (!Number.isInteger(port)) return Result.failure("not_an_integer");
+    if (port < 1 || port > 65535) return Result.failure("out_of_range");
+    return Result.success(port);
+  }
+
+  const result = parsePort("80800");
+  if (result.failure) {
+    const failure: "not_an_integer" | "out_of_range" = result.failure;
+    assert.equal(failure, "out_of_range");
+  } else {
+    const port: number = result.success;
+    assert.fail(`expected a failure, got ${port}`);
+  }
+  assert.equal(parsePort("80").success, 80);
+});
+
 test("falsy successes are still successes", () => {
   for (const value of [0, "", false, null]) {
     const outcome = Result.success(value).switch(

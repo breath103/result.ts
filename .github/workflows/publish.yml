@@ -3,6 +3,7 @@ name: Publish
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 # npm trusted publishing (OIDC): npm accepts this repository + this file name, so there is no NPM_TOKEN.
 # Renaming this file breaks publishing until the trusted publisher on npmjs.com is updated.

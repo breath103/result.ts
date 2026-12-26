@@ -1,16 +1,27 @@
 # result.ts
 
-**Type-safe failures for TypeScript.** Return what can go wrong. Throw only what should never happen.
-
-```ts
-const session = await signIn(email, password);
-//    ^? Result<Session, { code: "user_not_found" } | { code: "wrong_password"; attemptsLeft: number }>
-```
-
-No dependencies, about 30 lines of code, and the same idea as Swift's `Result` and Rust's `Result`.
+A `Result` type for TypeScript, similar to the one in Swift. A function returns either a success or a failure, and its return type lists every failure it can return.
 
 ```sh
 npm install @kurtlee/result.ts
+```
+
+```ts
+import { Result } from "@kurtlee/result.ts";
+
+function parsePort(text: string) {
+  const port = Number(text);
+  if (!Number.isInteger(port)) return Result.failure("not_an_integer");
+  if (port < 1 || port > 65535) return Result.failure("out_of_range");
+  return Result.success(port);
+}
+
+const result = parsePort("80800");
+if (result.failure) {
+  console.log(result.failure); // "not_an_integer" | "out_of_range"
+} else {
+  console.log(result.success); // number
+}
 ```
 
 ## Why
@@ -26,7 +37,7 @@ Error handling built on `throw` is hard to maintain in a big production system. 
 
 When both travel through `throw`, every `catch` receives a mix of the two and can't tell which one it has. So people write defensive code: "this failed, we don't know why, leave a log and move on."
 
-With `Result`, a failure is part of what the function returns. The compiler knows every way it can fail, and `throw` goes back to meaning "this should never have happened."
+With `Result`, failures are returned and typed, and `throw` is left for exceptions.
 
 ## Before and after
 
@@ -105,7 +116,7 @@ const greeting = result
   });
 ```
 
-No error classes, no `instanceof`, and `failure.attemptsLeft` is typed. Now add the third failure:
+`failure` is typed here, including `attemptsLeft`. Now add the third failure:
 
 ```ts
 if (user.locked) return Result.failure({ code: "account_locked" });
