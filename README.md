@@ -167,6 +167,25 @@ const status = result.switch(
 );
 ```
 
+### Name the types
+
+`ResultOf` reads the success and failure types from a function, so you don't have to write the union by hand:
+
+```ts
+import type { ResultOf } from "@kurtlee/result.ts";
+
+type SignInFailure = ResultOf<typeof signIn>["failure"];
+
+function message(failure: SignInFailure): string {
+  switch (failure.code) {
+    case "user_not_found":
+      return "No account with that email";
+    case "wrong_password":
+      return `Wrong password, ${failure.attemptsLeft} attempts left`;
+  }
+}
+```
+
 ### Throw at the edge
 
 Some callers have to throw, such as an HTTP route whose framework turns errors into responses. `throwFailure` converts the failure there, and what remains is only the success:
@@ -191,6 +210,8 @@ const user = findUser(currentUserId).throwFailure(code => new Error(`signed-in u
 | | |
 |---|---|
 | `Result<T, E>` | The type: a success `T` or a failure `E` |
+| `ResultOf<F>` | The `success` and `failure` types of the function `F` |
+| `Defined` | What a success can be: anything but `undefined` |
 | `Result.success(value)` | Creates a success |
 | `Result.failure(failure)` | Creates a failure |
 | `.success` | The value, or `undefined` for a failure |

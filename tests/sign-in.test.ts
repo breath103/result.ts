@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { Result } from "../src/index.js";
+import { Result, type ResultOf } from "../src/index.js";
 
 // The README's sign-in example. `@ts-expect-error` fails the typecheck if the line below it ever compiles.
 
@@ -68,6 +68,22 @@ test("mapFailure rejects an unhandled failure", () => {
         return "No account";
     }
   });
+});
+
+test("ResultOf reads both sides of a function's result, sync or async", () => {
+  const signInLater = async (email: string, password: string) => signIn(email, password);
+
+  const session: ResultOf<typeof signIn>["success"] = { userId: "u1" };
+  const code: ResultOf<typeof signInLater>["failure"]["code"] = "wrong_password";
+  // @ts-expect-error signIn has no such failure
+  const unknown: ResultOf<typeof signIn>["failure"]["code"] = "account_locked";
+  assert.deepEqual([session.userId, code, unknown], ["u1", "wrong_password", "account_locked"]);
+});
+
+test("mapFailure keeps literal codes", () => {
+  const mapped = signIn("x", "y").mapFailure(({ code }) => ({ type: "sign_in_failed", code }));
+  const type: "sign_in_failed" | undefined = mapped.failure?.type;
+  assert.equal(type, "sign_in_failed");
 });
 
 test("switch", () => {
